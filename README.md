@@ -2,21 +2,23 @@
 
 A new fun and cool browser game every day, crafted by Grok!
 
-## Today's Game: Neon Runner 🚀
+## Today's Game: Neon Tetris 🎮
 
-Endless neon obstacle course! Jump over colorful glowing barriers as the speed increases. How far can you go?
+Classic Tetris with a vibrant neon glow! Stack the colorful pieces, clear lines, and chase high scores as the speed increases.
 
 ### How to Play
-- SPACE or Click/Tap: Jump
-- Avoid the neon obstacles
-- Speed ramps up with score
+- Arrow Left/Right: Move piece
+- Arrow Up or Space: Rotate
+- Arrow Down: Soft drop
+- Clear lines for points and level up
 - High score saved locally
 
-Open `neon-runner/index.html` in your browser to play.
+Open `neon-tetris/index.html` in your browser to play.
 
 ---
 
 ### Previous Games
+- Neon Runner 🚀 in `neon-runner/`
 - Neon Asteroids 🚀 in `neon-asteroids/`
 - Neon Star Catcher ✨ in `neon-star-catcher/`
 - Neon 2048 🔢 in `neon-2048/`
