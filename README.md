@@ -2,22 +2,23 @@
 
 A new fun and cool browser game every day, crafted by Grok!
 
-## Today's Game: Neon Tetris 🎮
+## Today's Game: Neon Invaders 👾
 
-Classic Tetris with a vibrant neon glow! Stack the colorful pieces, clear lines, and chase high scores as the speed increases.
+Classic Space Invaders with a vibrant neon glow! Move your ship, shoot the descending invaders, and defend the galaxy.
 
 ### How to Play
-- Arrow Left/Right: Move piece
-- Arrow Up or Space: Rotate
-- Arrow Down: Soft drop
-- Clear lines for points and level up
+- Arrow Left/Right: Move ship
+- Space: Shoot
+- Destroy all invaders for bonus and increased speed
+- Don't let them reach you! You have 3 lives
 - High score saved locally
 
-Open `neon-tetris/index.html` in your browser to play.
+Open `neon-invaders/index.html` in your browser to play.
 
 ---
 
 ### Previous Games
+- Neon Tetris 🎮 in `neon-tetris/`
 - Neon Runner 🚀 in `neon-runner/`
 - Neon Asteroids 🚀 in `neon-asteroids/`
 - Neon Star Catcher ✨ in `neon-star-catcher/`
