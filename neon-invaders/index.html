@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Neon Invaders</title>
+<style>
+body {
+  margin: 0;
+  background: #0a0015;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  font-family: 'Courier New', monospace;
+  color: #0ff;
+  overflow: hidden;
+}
+h1 {
+  text-shadow: 0 0 10px #0ff, 0 0 20px #0ff;
+  margin: 10px 0;
+}
+canvas {
+  border: 2px solid #0ff;
+  box-shadow: 0 0 20px #0ff, inset 0 0 10px #f0f;
+  background: #000;
+}
+.info {
+  margin-top: 10px;
+  text-shadow: 0 0 5px #0ff;
+}
+</style>
+</head>
+<body>
+<h1>NEON INVADERS</h1>
+<canvas id="game" width="600" height="400"></canvas>
+<div class="info">
+  Score: <span id="score">0</span> | Lives: <span id="lives">3</span> | High: <span id="high">0</span><br>
+  Arrow keys to move | Space to shoot
+</div>
+<script>
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+const scoreEl = document.getElementById('score');
+const livesEl = document.getElementById('lives');
+const highEl = document.getElementById('high');
+
+let score = 0;
+let lives = 3;
+let highScore = localStorage.getItem('neonInvadersHigh') || 0;
+highEl.textContent = highScore;
+let gameOver = false;
+let invaderDirection = 1;
+let invaderSpeed = 1;
+let shootCooldown = 0;
+
+const player = { x: 280, y: 360, width: 40, height: 20, speed: 5 };
+const bullets = [];
+const invaders = [];
+const invaderRows = 4;
+const invaderCols = 8;
+
+function initInvaders() {
+  invaders.length = 0;
+  for (let r = 0; r < invaderRows; r++) {
+    for (let c = 0; c < invaderCols; c++) {
+      invaders.push({
+        x: 50 + c * 60,
+        y: 30 + r * 40,
+        width: 30,
+        height: 20,
+        alive: true,
+        color: ['#0ff', '#f0f', '#ff0', '#0f0'][r % 4]
+      });
+    }
+  }
+}
+
+function drawNeonRect(x, y, w, h, color) {
+  ctx.shadowBlur = 15;
+  ctx.shadowColor = color;
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2;
+  ctx.strokeRect(x, y, w, h);
+  ctx.fillStyle = color + '33';
+  ctx.fillRect(x, y, w, h);
+  ctx.shadowBlur = 0;
+}
+
+function update() {
+  if (gameOver) return;
+  if (keys['ArrowLeft'] && player.x > 0) player.x -= player.speed;
+  if (keys['ArrowRight'] && player.x < canvas.width - player.width) player.x += player.speed;
+  if (keys[' '] && shootCooldown <= 0) {
+    bullets.push({ x: player.x + player.width / 2 - 2, y: player.y, width: 4, height: 10, speed: 7 });
+    shootCooldown = 15;
+  }
+  if (shootCooldown > 0) shootCooldown--;
+
+  bullets.forEach((b, i) => {
+    b.y -= b.speed;
+    if (b.y < 0) bullets.splice(i, 1);
+  });
+
+  let edge = false;
+  invaders.forEach(inv => {
+    if (!inv.alive) return;
+    inv.x += invaderSpeed * invaderDirection;
+    if (inv.x <= 10 || inv.x + inv.width >= canvas.width - 10) edge = true;
+  });
+  if (edge) {
+    invaderDirection *= -1;
+    invaders.forEach(inv => { if (inv.alive) inv.y += 20; });
+  }
+
+  // Collisions
+  bullets.forEach((b, bi) => {
+    invaders.forEach(inv => {
+      if (inv.alive && b.x < inv.x + inv.width && b.x + b.width > inv.x && b.y < inv.y + inv.height && b.y + b.height > inv.y) {
+        inv.alive = false;
+        bullets.splice(bi, 1);
+        score += 10;
+        scoreEl.textContent = score;
+        if (score > highScore) {
+          highScore = score;
+          localStorage.setItem('neonInvadersHigh', highScore);
+          highEl.textContent = highScore;
+        }
+      }
+    });
+  });
+
+  invaders.forEach(inv => {
+    if (inv.alive && inv.y + inv.height >= player.y) {
+      lives--;
+      livesEl.textContent = lives;
+      if (lives <= 0) {
+        gameOver = true;
+        alert('Game Over! Score: ' + score);
+      } else {
+        initInvaders();
+      }
+    }
+  });
+
+  if (invaders.every(inv => !inv.alive)) {
+    initInvaders();
+    invaderSpeed += 0.5;
+    score += 100;
+    scoreEl.textContent = score;
+  }
+}
+
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  drawNeonRect(player.x, player.y, player.width, player.height, '#0ff');
+  bullets.forEach(b => drawNeonRect(b.x, b.y, b.width, b.height, '#ff0'));
+  invaders.forEach(inv => {
+    if (inv.alive) drawNeonRect(inv.x, inv.y, inv.width, inv.height, inv.color);
+  });
+  if (gameOver) {
+    ctx.fillStyle = '#f0f';
+    ctx.font = '30px Courier New';
+    ctx.textAlign = 'center';
+    ctx.fillText('GAME OVER', canvas.width / 2, canvas.height / 2);
+  }
+}
+
+const keys = {};
+document.addEventListener('keydown', e => { keys[e.key] = true; if (e.key === ' ') e.preventDefault(); });
+document.addEventListener('keyup', e => { keys[e.key] = false; });
+
+initInvaders();
+function loop() {
+  update();
+  draw();
+  requestAnimationFrame(loop);
+}
+loop();
+</script>
+</body>
+</html>
