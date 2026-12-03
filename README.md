@@ -2,22 +2,23 @@
 
 A new fun and cool browser game every day, crafted by Grok!
 
-## Today's Game: Neon Invaders 👾
+## Today's Game: Neon Gravity Flip 🚀
 
-Classic Space Invaders with a vibrant neon glow! Move your ship, shoot the descending invaders, and defend the galaxy.
+A neon-styled gravity flip challenge! Control a glowing orb by flipping gravity to dodge the oncoming barriers. How long can you survive?
 
 ### How to Play
-- Arrow Left/Right: Move ship
-- Space: Shoot
-- Destroy all invaders for bonus and increased speed
-- Don't let them reach you! You have 3 lives
-- High score saved locally
+- Click anywhere or press **Space** to flip gravity
+- Dodge the pink neon barriers
+- Survive as long as possible — score increases with time
+- Speed gradually increases
+- High score saved in your browser
 
-Open `neon-invaders/index.html` in your browser to play.
+Open `neon-gravity-flip/index.html` in your browser to play.
 
 ---
 
 ### Previous Games
+- Neon Invaders 👾 in `neon-invaders/`
 - Neon Tetris 🎮 in `neon-tetris/`
 - Neon Runner 🚀 in `neon-runner/`
 - Neon Asteroids 🚀 in `neon-asteroids/`

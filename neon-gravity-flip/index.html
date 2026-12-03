@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Neon Gravity Flip</title>
+<style>
+  body {
+    margin: 0;
+    background: #0a0a12;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    color: #0ff;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    overflow: hidden;
+  }
+  h1 { margin: 10px 0; text-shadow: 0 0 10px #0ff; }
+  canvas {
+    border: 2px solid #0ff;
+    box-shadow: 0 0 30px #0ff, inset 0 0 20px #0ff44;
+    background: #050510;
+    border-radius: 8px;
+  }
+  #info {
+    margin-top: 10px;
+    text-align: center;
+    font-size: 18px;
+  }
+  #score, #high { font-weight: bold; color: #fff; text-shadow: 0 0 8px #0ff; }
+  button {
+    margin-top: 12px;
+    padding: 10px 24px;
+    background: transparent;
+    border: 2px solid #0ff;
+    color: #0ff;
+    font-size: 16px;
+    cursor: pointer;
+    border-radius: 6px;
+    text-shadow: 0 0 5px #0ff;
+  }
+  button:hover { background: #0ff22; }
+</style>
+</head>
+<body>
+<h1>Neon Gravity Flip</h1>
+<canvas id="game" width="480" height="640"></canvas>
+<div id="info">
+  Score: <span id="score">0</span> &nbsp;|&nbsp; High: <span id="high">0</span><br>
+  Click / Space to flip gravity<br>
+  Survive as long as you can!
+</div>
+<button id="restart">Restart</button>
+
+<script>
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+const scoreEl = document.getElementById('score');
+const highEl = document.getElementById('high');
+const restartBtn = document.getElementById('restart');
+
+let highScore = parseInt(localStorage.getItem('neonFlipHigh') || '0');
+highEl.textContent = highScore;
+
+const W = canvas.width;
+const H = canvas.height;
+
+let player, obstacles, score, gameOver, gravity, speed, lastTime, spawnTimer;
+
+function reset() {
+  player = {
+    x: W / 2,
+    y: H / 2,
+    r: 14,
+    vy: 0
+  };
+  obstacles = [];
+  score = 0;
+  gameOver = false;
+  gravity = 0.25; // positive = down
+  speed = 3.2;
+  lastTime = 0;
+  spawnTimer = 0;
+  scoreEl.textContent = '0';
+}
+
+function spawnObstacle() {
+  const gap = 140 + Math.random() * 60;
+  const gapY = 80 + Math.random() * (H - 160 - gap);
+  const width = 28;
+
+  obstacles.push({
+    x: W + 20,
+    y: 0,
+    w: width,
+    h: gapY,
+    type: 'top'
+  });
+  obstacles.push({
+    x: W + 20,
+    y: gapY + gap,
+    w: width,
+    h: H - (gapY + gap),
+    type: 'bottom'
+  });
+}
+
+function update(dt) {
+  if (gameOver) return;
+
+  // Player physics
+  player.vy += gravity * (dt / 16);
+  player.y += player.vy;
+
+  // Boundaries
+  if (player.y - player.r < 0 || player.y + player.r > H) {
+    gameOver = true;
+    return;
+  }
+
+  // Move & check obstacles
+  for (let i = obstacles.length - 1; i >= 0; i--) {
+    const o = obstacles[i];
+    o.x -= speed * (dt / 16);
+
+    // Collision
+    if (player.x + player.r > o.x &&
+        player.x - player.r < o.x + o.w &&
+        player.y + player.r > o.y &&
+        player.y - player.r < o.y + o.h) {
+      gameOver = true;
+      return;
+    }
+
+    if (o.x + o.w < 0) obstacles.splice(i, 1);
+  }
+
+  // Spawning
+  spawnTimer += dt;
+  if (spawnTimer > 1400) {
+    spawnObstacle();
+    spawnTimer = 0;
+    speed = Math.min(speed + 0.08, 7);
+  }
+
+  score += dt * 0.05;
+  scoreEl.textContent = Math.floor(score);
+}
+
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+
+  // Background grid glow
+  ctx.strokeStyle = '#0ff22';
+  ctx.lineWidth = 1;
+  for (let y = 0; y < H; y += 40) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(W, y);
+    ctx.stroke();
+  }
+
+  // Obstacles
+  obstacles.forEach(o => {
+    ctx.fillStyle = '#f0f';
+    ctx.shadowColor = '#f0f';
+    ctx.shadowBlur = 15;
+    ctx.fillRect(o.x, o.y, o.w, o.h);
+    ctx.shadowBlur = 0;
+  });
+
+  // Player
+  ctx.beginPath();
+  ctx.arc(player.x, player.y, player.r, 0, Math.PI * 2);
+  ctx.fillStyle = '#0ff';
+  ctx.shadowColor = '#0ff';
+  ctx.shadowBlur = 20;
+  ctx.fill();
+  ctx.shadowBlur = 0;
+
+  // Gravity indicator
+  ctx.fillStyle = gravity > 0 ? '#0ff' : '#f0f';
+  ctx.font = '14px sans-serif';
+  ctx.fillText(gravity > 0 ? '▼ DOWN' : '▲ UP', 10, 25);
+
+  if (gameOver) {
+    ctx.fillStyle = 'rgba(0,0,0,0.7)';
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#0ff';
+    ctx.font = 'bold 36px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.shadowColor = '#0ff';
+    ctx.shadowBlur = 20;
+    ctx.fillText('GAME OVER', W/2, H/2 - 20);
+    ctx.font = '20px sans-serif';
+    ctx.fillText(`Score: ${Math.floor(score)}`, W/2, H/2 + 20);
+    ctx.shadowBlur = 0;
+
+    if (Math.floor(score) > highScore) {
+      highScore = Math.floor(score);
+      localStorage.setItem('neonFlipHigh', highScore);
+      highEl.textContent = highScore;
+    }
+  }
+}
+
+function loop(ts) {
+  const dt = lastTime ? Math.min(ts - lastTime, 32) : 16;
+  lastTime = ts;
+  update(dt);
+  draw();
+  requestAnimationFrame(loop);
+}
+
+function flip() {
+  if (gameOver) return;
+  gravity = -gravity;
+  player.vy *= 0.6; // small dampen on flip
+}
+
+canvas.addEventListener('click', flip);
+window.addEventListener('keydown', e => {
+  if (e.code === 'Space') {
+    e.preventDefault();
+    flip();
+  }
+});
+restartBtn.addEventListener('click', () => {
+  reset();
+});
+
+reset();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
